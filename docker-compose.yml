@@ -1,0 +1,82 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 50s
+    networks:
+      - orders-network
+
+  publisher:
+    build:
+      context: .
+      dockerfile: publisher/Dockerfile
+    container_name: publisher
+    environment:
+      PORT: 3000
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      RETRY_DELAY_MS: 5000
+      MAX_RETRIES: 3
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    networks:
+      - orders-network
+
+  email-consumer:
+    build:
+      context: .
+      dockerfile: consumers/email/Dockerfile
+    container_name: email-consumer
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      RETRY_DELAY_MS: 5000
+      MAX_RETRIES: 3
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - orders-network
+
+  logger-consumer:
+    build:
+      context: .
+      dockerfile: consumers/logger/Dockerfile
+    container_name: logger-consumer
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      RETRY_DELAY_MS: 5000
+      MAX_RETRIES: 3
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - orders-network
+
+  analytics-consumer:
+    build:
+      context: .
+      dockerfile: consumers/analytics/Dockerfile
+    container_name: analytics-consumer
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      RETRY_DELAY_MS: 5000
+      MAX_RETRIES: 3
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - orders-network
+
+networks:
+  orders-network:
+    driver: bridge

@@ -1,0 +1,17 @@
+{
+  "name": "rabbitmq-pubsub-poc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PoC Node.js + RabbitMQ + Docker using publish/subscribe.",
+  "main": "publisher/index.js",
+  "scripts": {
+    "publisher": "node publisher/index.js",
+    "consumer:email": "node consumers/email/index.js",
+    "consumer:logger": "node consumers/logger/index.js",
+    "consumer:analytics": "node consumers/analytics/index.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.7",
+    "express": "^4.21.2"
+  }
+}
